@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حسابي | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+</head>
+<script src="../assets/language.js"></script>
+<body>
+
+  <header>
+    <h1>سَهالات</h1>
+    <p>حسابي الشخصي</p>
+  </header>
+
+  <main>
+    <h2>إدارة حسابي</h2>
+
+    <form id="accountForm">
+      <label for="fullName">الاسم الكامل</label>
+      <input id="fullName" type="text" placeholder="أدخل اسمك">
+
+      <label for="phone">رقم الهاتف</label>
+      <input id="phone" type="tel" placeholder="أدخل رقم الهاتف">
+
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
+
+      <label for="city">المحافظة</label>
+      <input id="city" type="text" placeholder="أدخل المحافظة">
+
+      <button type="submit">حفظ البيانات</button>
+    </form>
+
+    <p id="accountMessage"></p>
+
+    <p><a href="home.html">العودة إلى الرئيسية</a></p>
+  </main>
+
+  <script>
+    const accountKey = "sahalat-account";
+    const form = document.getElementById("accountForm");
+
+    const savedAccount = JSON.parse(
+      localStorage.getItem(accountKey) || "{}"
+    );
+
+    document.getElementById("fullName").value = savedAccount.fullName || "";
+    document.getElementById("phone").value = savedAccount.phone || "";
+    document.getElementById("email").value = savedAccount.email || "";
+    document.getElementById("city").value = savedAccount.city || "";
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const account = {
+        fullName: document.getElementById("fullName").value,
+        phone: document.getElementById("phone").value,
+        email: document.getElementById("email").value,
+        city: document.getElementById("city").value
+      };
+
+      localStorage.setItem(accountKey, JSON.stringify(account));
+
+      document.getElementById("accountMessage").textContent =
+        "تم حفظ بيانات الحساب التجريبية بنجاح.";
+    });
+  </script>
+
+</body>
+</html>

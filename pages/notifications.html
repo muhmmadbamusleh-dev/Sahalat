@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإشعارات | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+</head>
+<script src="../assets/language.js"></script>
+<body>
+
+  <header>
+    <h1>سَهالات</h1>
+    <p>مركز الإشعارات</p>
+  </header>
+
+  <main>
+    <h2>إشعاراتك</h2>
+    <p>تابع آخر التحديثات المتعلقة بخدماتك.</p>
+
+    <section id="notificationsList" class="services">
+      <article class="dashboard-card">
+        <h3>مرحباً بك في سَهالات</h3>
+        <p>ستظهر هنا إشعارات الطلبات والفواتير والمواعيد.</p>
+      </article>
+    </section>
+
+    <p><a href="home.html">العودة إلى الرئيسية</a></p>
+  </main>
+
+  <script>
+    const notifications = [
+      {
+        title: "مرحباً بك في سَهالات",
+        message: "يمكنك الآن استكشاف صفحات المنصة التجريبية.",
+        date: new Date().toLocaleDateString("ar")
+      }
+    ];
+
+    const list = document.getElementById("notificationsList");
+    list.replaceChildren();
+
+    notifications.forEach(notification => {
+      const card = document.createElement("article");
+      card.className = "dashboard-card";
+
+      const title = document.createElement("h3");
+      title.textContent = notification.title;
+
+      const message = document.createElement("p");
+      message.textContent = notification.message;
+
+      const date = document.createElement("small");
+      date.textContent = notification.date;
+
+      card.append(title, message, date);
+      list.appendChild(card);
+    });
+  </script>
+
+</body>
+</html>

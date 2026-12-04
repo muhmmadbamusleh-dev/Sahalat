@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="applyPageTitle">تقديم طلب | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+</head>
+
+<body>
+
+  <header>
+    <h1>سَهالات</h1>
+    <p data-i18n="applyService">تقديم طلب خدمة</p>
+  </header>
+
+  <main>
+    <h2 data-i18n="applicationForm">نموذج تقديم الطلب</h2>
+
+    <form id="applyForm">
+      <label for="serviceName" data-i18n="requestedService">الخدمة المطلوبة</label>
+      <input type="text" id="serviceName" readonly>
+
+      <div id="dynamicFields"></div>
+
+      <h3 data-i18n="applicantInformation">بيانات مقدم الطلب</h3>
+
+      <label for="fullName" data-i18n="fullName">الاسم الكامل</label>
+      <input type="text" id="fullName" required>
+
+      <label for="phone" data-i18n="phoneNumber">رقم الهاتف</label>
+      <input type="tel" id="phone" required>
+
+      <h3 data-i18n="requiredDocuments">المستندات المطلوبة</h3>
+      <div id="documentsFields"></div>
+
+      <label for="notes" data-i18n="additionalNotes">ملاحظات إضافية</label>
+      <textarea id="notes"></textarea>
+
+      <button type="submit" data-i18n="submitRequest">إرسال الطلب</button>
+    </form>
+
+    <section id="confirmation" style="display:none;">
+      <h3 data-i18n="requestReceived">تم استلام طلبك التجريبي بنجاح</h3>
+      <p data-i18n="trackingNumber">رقم متابعة الطلب:</p>
+      <strong id="trackingResult"></strong>
+      <p data-i18n="keepTrackingNumber">احتفظ بهذا الرقم لمراجعة طلبك في صفحة طلباتي.</p>
+      <a href="orders.html" data-i18n="goToOrders">الانتقال إلى طلباتي</a>
+    </section>
+
+    <p id="message"></p>
+
+    <p>
+      <a href="government.html" data-i18n="backToGovernment">
+        العودة للخدمات الحكومية
+      </a>
+    </p>
+
+    <p>
+      <a href="home.html" data-i18n="home">الرئيسية</a>
+    </p>
+  </main>
+
+  <script src="../assets/services-data.js"></script>
+  <script src="../assets/language.js"></script>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const serviceId = params.get("id");
+
+    const service = window.SAHALAT_SERVICES
+      ? window.SAHALAT_SERVICES[serviceId]
+      : null;
+
+    const form = document.getElementById("applyForm");
+    const dynamicFields = document.getElementById("dynamicFields");
+    const documentsFields = document.getElementById("documentsFields");
+    const message = document.getElementById("message");
+
+    function currentLanguage() {
+      return localStorage.getItem("sahalat-language") || "ar";
+    }
+
+    function isEnglish() {
+      return currentLanguage() === "en";
+    }
+
+    function text(ar, en) {
+      return isEnglish() ? en : ar;
+    }
+
+    function renderDynamicContent() {
+      if (!service) {
+        message.textContent = text(
+          "الخدمة غير موجودة. ارجع إلى صفحة الخدمات واختر خدمة صحيحة.",
+          "Service not found. Return to the services page and choose a valid service."
+        );
+        form.style.display = "none";
+        return;
+      }
+
+      document.getElementById("serviceName").value =
+        isEnglish() && service.titleEn
+          ? service.titleEn
+          : service.title;
+
+      dynamicFields.innerHTML = "";
+      documentsFields.innerHTML = "";
+
+      service.fields.forEach(function(field) {
+        const label = document.createElement("label");
+        label.textContent =
+          isEnglish() && field.labelEn ? field.labelEn : field.label;
+        label.htmlFor = field.name;
+
+        const input = document.createElement("input");
+        input.id = field.name;
+        input.name = field.name;
+        input.type = field.type;
+        input.required = field.required;
+
+        dynamicFields.appendChild(label);
+        dynamicFields.appendChild(input);
+      });
+
+      service.requirements.forEach(function(item, index) {
+        const label = document.createElement("label");
+
+        const itemName =
+          isEnglish() && item.nameEn ? item.nameEn : item.name;
+
+        label.textContent = itemName + (
+          item.required
+            ? text(" (إلزامي)", " (Required)")
+            : text(" (اختياري)", " (Optional)")
+        );
+
+        const input = document.createElement("input");
+        input.type = "file";
+        input.name = "document_" + index;
+        input.accept = ".pdf,.jpg,.jpeg,.png";
+        input.required = item.required;
+
+        documentsFields.appendChild(label);
+        documentsFields.appendChild(input);
+      });
+    }
+
+    renderDynamicContent();
+
+    // إعادة إنشاء الحقول الديناميكية عند تغيير اللغة
+    window.addEventListener("sahalat:languagechange", function() {
+  renderDynamicContent();
+});
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      if (!service) return;
+
+      const requestId = Date.now();
+      const now = new Date();
+
+      const datePart =
+        now.getFullYear() +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0");
+
+      const trackingNumber = "SAH-" + datePart + "-" + requestId;
+
+      const extraData = {};
+
+      service.fields.forEach(function(field) {
+        extraData[field.name] =
+          document.getElementById(field.name).value;
+      });
+
+      const attachments = service.requirements.map(function(item, index) {
+        const input = documentsFields.querySelector(
+          '[name="document_' + index + '"]'
+        );
+
+        return {
+          requirement: item.name,
+          fileName: input.files.length ? input.files[0].name : ""
+        };
+      });
+
+      const request = {
+        id: requestId,
+        trackingNumber: trackingNumber,
+        serviceId: serviceId,
+        service: service.title,
+        fullName: document.getElementById("fullName").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        extraData: extraData,
+        attachments: attachments,
+        notes: document.getElementById("notes").value.trim(),
+        status: "جديد",
+        date: now.toLocaleDateString("ar")
+      };
+
+      try {
+        const requests = JSON.parse(
+          localStorage.getItem("sahalat-orders") || "[]"
+        );
+
+        requests.push(request);
+
+        localStorage.setItem(
+          "sahalat-orders",
+          JSON.stringify(requests)
+        );
+
+        form.style.display = "none";
+
+        document.getElementById("trackingResult").textContent =
+          trackingNumber;
+
+        document.getElementById("confirmation").style.display = "block";
+        message.textContent = "";
+
+      } catch (error) {
+        message.textContent = text(
+          "تعذر حفظ الطلب. تحقق من مساحة التخزين وحاول مرة أخرى.",
+          "Could not save the request. Check storage space and try again."
+        );
+      }
+    });
+  </script>
+
+</body>
+</html>

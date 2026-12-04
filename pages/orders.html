@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>طلباتي | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+  <script src="../assets/language.js"></script>
+</head>
+
+<body>
+  <header>
+    <h1>سَهالات</h1>
+    <p id="pageDescription">متابعة طلباتك</p>
+  </header>
+
+  <main>
+    <h2 id="pageTitle">طلباتي</h2>
+    <p id="pageIntro">تابع طلباتك باستخدام رقم المتابعة الخاص بكل طلب.</p>
+
+    <section id="ordersList" class="services"></section>
+
+    <p>
+      <a href="home.html" id="backHome">العودة إلى الرئيسية</a>
+    </p>
+  </main>
+
+  <script>
+    const regularOrdersKey = "sahalat-orders";
+    const privateOrdersKey = "sahalat-private-requests";
+
+    const orderTranslations = {
+      ar: {
+        description: "متابعة طلباتك",
+        title: "طلباتي",
+        intro: "تابع طلباتك باستخدام رقم المتابعة الخاص بكل طلب.",
+        noOrders: "لا توجد طلبات حتى الآن.",
+        regularType: "طلب خدمة",
+        privateType: "طلب من القطاع الخاص",
+        tracking: "رقم المتابعة:",
+        applicant: "مقدم الطلب:",
+        date: "تاريخ التقديم:",
+        status: "حالة الطلب:",
+        service: "الخدمة:",
+        category: "القسم:",
+        provider: "مقدم الخدمة:",
+        demo: "طلب تجريبي",
+        copy: "نسخ رقم المتابعة",
+        copied: "تم نسخ الرقم",
+        copyFailed: "تعذر النسخ",
+        unknown: "غير محدد",
+        previous: "طلب سابق",
+        backHome: "العودة إلى الرئيسية",
+        privateStatus: "تجريبي",
+        newStatus: "جديد"
+      },
+
+      en: {
+        description: "Track your requests",
+        title: "My Requests",
+        intro: "Track your requests using their reference numbers.",
+        noOrders: "There are no requests yet.",
+        regularType: "Service Request",
+        privateType: "Private Sector Request",
+        tracking: "Reference Number:",
+        applicant: "Applicant:",
+        date: "Submission Date:",
+        status: "Request Status:",
+        service: "Service:",
+        category: "Category:",
+        provider: "Service Provider:",
+        demo: "Demo Request",
+        copy: "Copy Reference Number",
+        copied: "Number copied",
+        copyFailed: "Unable to copy",
+        unknown: "Not specified",
+        previous: "Previous request",
+        backHome: "Back to Home",
+        privateStatus: "Demo",
+        newStatus: "New"
+      }
+    };
+
+    function getLanguage() {
+      return typeof window.getSahalatLanguage === "function"
+        ? window.getSahalatLanguage()
+        : (localStorage.getItem("sahalat-language") || "ar");
+    }
+
+    function readOrders(key) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function createTextElement(tag, text) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      return element;
+    }
+
+    function renderOrders() {
+      const lang = getLanguage();
+      const t = orderTranslations[lang] || orderTranslations.ar;
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.title = lang === "ar" ? "طلباتي | سَهالات" : "My Requests | Sahalat";
+
+      document.getElementById("pageDescription").textContent = t.description;
+      document.getElementById("pageTitle").textContent = t.title;
+      document.getElementById("pageIntro").textContent = t.intro;
+      document.getElementById("backHome").textContent = t.backHome;
+
+      const regularOrders = readOrders(regularOrdersKey);
+      const privateOrders = readOrders(privateOrdersKey);
+
+      const allOrders = [
+        ...regularOrders.map(order => ({
+          ...order,
+          orderType: "regular"
+        })),
+        ...privateOrders.map(order => ({
+          ...order,
+          orderType: "private"
+        }))
+      ];
+
+      allOrders.sort((a, b) => {
+        const dateA = new Date(a.createdAt || a.date || 0).getTime();
+        const dateB = new Date(b.createdAt || b.date || 0).getTime();
+        return dateB - dateA;
+      });
+
+      const list = document.getElementById("ordersList");
+      list.replaceChildren();
+
+      if (allOrders.length === 0) {
+        list.textContent = t.noOrders;
+        return;
+      }
+
+      allOrders.forEach(order => {
+        const card = document.createElement("article");
+        card.className = "dashboard-card";
+
+        const isPrivate = order.orderType === "private";
+
+        const title = createTextElement(
+          "h3",
+          isPrivate
+            ? t.privateType
+            : (order.service || t.regularType)
+        );
+
+        const trackingNumber = isPrivate
+          ? (order.id || t.previous)
+          : (order.trackingNumber || t.previous);
+
+        const tracking = createTextElement(
+          "p",
+          t.tracking + " " + trackingNumber
+        );
+
+        card.append(title, tracking);
+
+        if (isPrivate) {
+          card.append(
+            createTextElement(
+              "p",
+              t.service + " " + (order.service || t.unknown)
+            ),
+            createTextElement(
+              "p",
+              t.category + " " + (order.category || t.unknown)
+            ),
+            createTextElement(
+              "p",
+              t.provider + " " + t.unknown
+            ),
+            createTextElement(
+              "p",
+              t.date + " " +
+              (order.createdAt
+                ? new Date(order.createdAt).toLocaleString(
+                    lang === "ar" ? "ar" : "en"
+                  )
+                : t.unknown)
+            ),
+            createTextElement(
+              "p",
+              t.status + " " + t.privateStatus + " - " + t.demo
+            )
+          );
+        } else {
+          card.append(
+            createTextElement(
+              "p",
+              t.applicant + " " + (order.fullName || t.unknown)
+            ),
+            createTextElement(
+              "p",
+              t.date + " " + (order.date || t.unknown)
+            ),
+            createTextElement(
+              "p",
+              t.status + " " + (order.status || t.newStatus)
+            )
+          );
+        }
+
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.textContent = t.copy;
+        copyButton.disabled = trackingNumber === t.previous;
+
+        copyButton.addEventListener("click", async () => {
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(trackingNumber);
+            } else {
+              const temporaryInput = document.createElement("textarea");
+              temporaryInput.value = trackingNumber;
+              document.body.appendChild(temporaryInput);
+              temporaryInput.select();
+
+              const copied = document.execCommand("copy");
+              temporaryInput.remove();
+
+              if (!copied) throw new Error("Copy failed");
+            }
+
+            copyButton.textContent = t.copied;
+          } catch (error) {
+            copyButton.textContent = t.copyFailed;
+          }
+        });
+
+        card.appendChild(copyButton);
+        list.appendChild(card);
+      });
+    }
+
+    window.addEventListener("sahalat:languagechange", renderOrders);
+    document.addEventListener("DOMContentLoaded", renderOrders);
+    renderOrders();
+  </script>
+</body>
+</html>

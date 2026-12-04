@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#004B5A">
+  <title>الإعدادات | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+
+  <style>
+    .settings-container {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .settings-heading {
+      color: #004B5A;
+      margin-bottom: 8px;
+    }
+
+    .settings-description {
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    .settings-card {
+      background: #fff;
+      border: 1px solid #E8D5B7;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .settings-card h2 {
+      color: #004B5A;
+      font-size: 19px;
+      margin-top: 0;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .settings-row:last-child {
+      border-bottom: 0;
+    }
+
+    .settings-card select,
+    .settings-card input,
+    .settings-card textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 9px;
+      margin-top: 8px;
+      font: inherit;
+    }
+
+    .settings-card textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .settings-button {
+      background: #004B5A;
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font: inherit;
+      margin-top: 12px;
+    }
+
+    .settings-message {
+      margin-top: 12px;
+      color: #087443;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="settings-container">
+
+    <h1 class="settings-heading" data-setting="title">⚙️ إعدادات سَهالات</h1>
+
+    <p class="settings-description" data-setting="description">
+      تحكم في التطبيق وخصص تجربة الاستخدام بالطريقة التي تناسبك.
+    </p>
+
+    <section class="settings-card">
+      <h2 data-setting="languageTitle">🌐 اللغة</h2>
+
+      <label for="appLanguage" data-setting="languageLabel">لغة التطبيق</label>
+
+      <select id="appLanguage">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+    </section>
+
+    <section class="settings-card">
+      <h2 data-setting="notificationsTitle">🔔 الإشعارات</h2>
+
+      <label class="settings-row">
+        <span data-setting="orderNotifications">إشعارات الطلبات</span>
+        <input type="checkbox" id="orderNotifications" checked>
+      </label>
+
+      <label class="settings-row">
+        <span data-setting="updateNotifications">إشعارات التحديثات</span>
+        <input type="checkbox" id="updateNotifications" checked>
+      </label>
+
+      <button class="settings-button" onclick="saveNotifications()" data-setting="saveNotifications">
+        حفظ إعدادات الإشعارات
+      </button>
+
+      <p id="notificationMessage" class="settings-message"></p>
+    </section>
+
+    <section class="settings-card">
+      <h2 data-setting="complaintsTitle">📝 الشكاوى والملاحظات</h2>
+
+      <p data-setting="complaintsDescription">
+        ساعدنا على تحسين سَهالات بإرسال ملاحظاتك.
+      </p>
+
+      <form id="complaintForm">
+
+        <label for="complaintType" data-setting="complaintTypeLabel">
+          نوع البلاغ
+        </label>
+
+        <select id="complaintType" required>
+          <option value="" data-setting="chooseComplaint">اختر نوع البلاغ</option>
+          <option value="مشكلة تقنية" data-setting="technicalIssue">مشكلة تقنية</option>
+          <option value="مشكلة في البحث" data-setting="searchIssue">مشكلة في البحث</option>
+          <option value="مشكلة في الطلبات" data-setting="ordersIssue">مشكلة في الطلبات</option>
+          <option value="اقتراح تطوير" data-setting="suggestion">اقتراح تطوير</option>
+          <option value="أخرى" data-setting="other">أخرى</option>
+        </select>
+
+        <label for="complaintDetails" data-setting="complaintDetailsLabel">
+          تفاصيل الشكوى أو الاقتراح
+        </label>
+
+        <textarea
+          id="complaintDetails"
+          placeholder="اكتب ملاحظتك هنا..."
+          data-setting-placeholder="complaintPlaceholder"
+          required></textarea>
+
+        <button class="settings-button" type="submit" data-setting="sendComplaint">
+          إرسال الملاحظة
+        </button>
+
+      </form>
+
+      <p id="complaintMessage" class="settings-message"></p>
+    </section>
+
+    <section class="settings-card">
+      <h2 data-setting="privacyTitle">🔐 الخصوصية والأمان</h2>
+
+      <div class="settings-row">
+        <span data-setting="dataProtection">حماية بياناتك</span>
+        <strong data-setting="demoVersion">نسخة تجريبية</strong>
+      </div>
+
+      <p data-setting="privacyWarning">
+        لا ترفع وثائق حقيقية أو بيانات حساسة في هذه النسخة التجريبية.
+      </p>
+    </section>
+
+    <section class="settings-card">
+      <h2 data-setting="aboutTitle">ℹ️ حول سَهالات</h2>
+
+      <p data-setting="slogan">
+        سَهالات – خدماتك أقرب، ومستقبلك أسهل.
+      </p>
+
+      <p data-setting="version">الإصدار التجريبي: 1.0</p>
+
+      <p data-setting="hackathon">
+        مشروع مشارك في هاكاثون شِراع 2026.
+      </p>
+    </section>
+
+    <a href="home.html" data-setting="backHome">العودة إلى الرئيسية</a>
+
+  </main>
+
+  <script src="../assets/language.js"></script>
+
+  <script>
+    const settingsTranslations = {
+      ar: {
+        title: "⚙️ إعدادات سَهالات",
+        description: "تحكم في التطبيق وخصص تجربة الاستخدام بالطريقة التي تناسبك.",
+        languageTitle: "🌐 اللغة",
+        languageLabel: "لغة التطبيق",
+        notificationsTitle: "🔔 الإشعارات",
+        orderNotifications: "إشعارات الطلبات",
+        updateNotifications: "إشعارات التحديثات",
+        saveNotifications: "حفظ إعدادات الإشعارات",
+        complaintsTitle: "📝 الشكاوى والملاحظات",
+        complaintsDescription: "ساعدنا على تحسين سَهالات بإرسال ملاحظاتك.",
+        complaintTypeLabel: "نوع البلاغ",
+        chooseComplaint: "اختر نوع البلاغ",
+        technicalIssue: "مشكلة تقنية",
+        searchIssue: "مشكلة في البحث",
+        ordersIssue: "مشكلة في الطلبات",
+        suggestion: "اقتراح تطوير",
+        other: "أخرى",
+        complaintDetailsLabel: "تفاصيل الشكوى أو الاقتراح",
+        complaintPlaceholder: "اكتب ملاحظتك هنا...",
+        sendComplaint: "إرسال الملاحظة",
+        privacyTitle: "🔐 الخصوصية والأمان",
+        dataProtection: "حماية بياناتك",
+        demoVersion: "نسخة تجريبية",
+        privacyWarning: "لا ترفع وثائق حقيقية أو بيانات حساسة في هذه النسخة التجريبية.",
+        aboutTitle: "ℹ️ حول سَهالات",
+        slogan: "سَهالات – خدماتك أقرب، ومستقبلك أسهل.",
+        version: "الإصدار التجريبي: 1.0",
+        hackathon: "مشروع مشارك في هاكاثون شِراع 2026.",
+        backHome: "العودة إلى الرئيسية",
+        notificationsSaved: "تم حفظ إعدادات الإشعارات التجريبية.",
+        complaintSaved: "تم حفظ ملاحظتك في النسخة التجريبية بنجاح."
+      },
+
+      en: {
+        title: "⚙️ Sahalat Settings",
+        description: "Control the app and customize your experience.",
+        languageTitle: "🌐 Language",
+        languageLabel: "Application language",
+        notificationsTitle: "🔔 Notifications",
+        orderNotifications: "Order notifications",
+        updateNotifications: "Update notifications",
+        saveNotifications: "Save notification settings",
+        complaintsTitle: "📝 Complaints and Feedback",
+        complaintsDescription: "Help us improve Sahalat by sharing your feedback.",
+        complaintTypeLabel: "Feedback type",
+        chooseComplaint: "Choose a feedback type",
+        technicalIssue: "Technical issue",
+        searchIssue: "Search issue",
+        ordersIssue: "Orders issue",
+        suggestion: "Improvement suggestion",
+        other: "Other",
+        complaintDetailsLabel: "Complaint or suggestion details",
+        complaintPlaceholder: "Write your feedback here...",
+        sendComplaint: "Send feedback",
+        privacyTitle: "🔐 Privacy and Security",
+        dataProtection: "Data protection",
+        demoVersion: "Demo version",
+        privacyWarning: "Do not upload real documents or sensitive information in this demo version.",
+        aboutTitle: "ℹ️ About Sahalat",
+        slogan: "Sahalat – Your services closer, your future easier.",
+        version: "Demo version: 1.0",
+        hackathon: "A project participating in Shiraa Hackathon 2026.",
+        backHome: "Back to Home",
+        notificationsSaved: "Demo notification settings saved.",
+        complaintSaved: "Your feedback was saved successfully in the demo version."
+      }
+    };
+
+    const appLanguage = document.getElementById("appLanguage");
+
+    function applySettingsTranslations() {
+      const language =
+        localStorage.getItem("sahalat-language") || "ar";
+
+      const dictionary =
+        settingsTranslations[language] || settingsTranslations.ar;
+
+      document.documentElement.lang = language;
+      document.documentElement.dir =
+        language === "ar" ? "rtl" : "ltr";
+
+      document.querySelectorAll("[data-setting]").forEach(element => {
+        const key = element.dataset.setting;
+
+        if (dictionary[key]) {
+          element.textContent = dictionary[key];
+        }
+      });
+
+      document.querySelectorAll("[data-setting-placeholder]").forEach(element => {
+        const key = element.dataset.settingPlaceholder;
+
+        if (dictionary[key]) {
+          element.placeholder = dictionary[key];
+        }
+      });
+
+      document.title = dictionary.title.replace("⚙️ ", "") + " | Sahalat";
+
+      appLanguage.value = language;
+    }
+
+    appLanguage.addEventListener("change", function () {
+      localStorage.setItem("sahalat-language", this.value);
+
+      if (typeof window.applySahalatLanguage === "function") {
+        window.applySahalatLanguage();
+      }
+
+      applySettingsTranslations();
+
+      window.dispatchEvent(
+        new Event("sahalat:languagechange")
+      );
+    });
+
+    function saveNotifications() {
+      const settings = {
+        orders: document.getElementById("orderNotifications").checked,
+        updates: document.getElementById("updateNotifications").checked
+      };
+
+      localStorage.setItem(
+        "sahalat-notifications",
+        JSON.stringify(settings)
+      );
+
+      const language =
+        localStorage.getItem("sahalat-language") || "ar";
+
+      document.getElementById("notificationMessage").textContent =
+        settingsTranslations[language].notificationsSaved;
+    }
+
+    const savedNotifications = JSON.parse(
+      localStorage.getItem("sahalat-notifications") || "null"
+    );
+
+    if (savedNotifications) {
+      document.getElementById("orderNotifications").checked =
+        savedNotifications.orders;
+
+      document.getElementById("updateNotifications").checked =
+        savedNotifications.updates;
+    }
+
+    document.getElementById("complaintForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const complaints = JSON.parse(
+          localStorage.getItem("sahalat-complaints") || "[]"
+        );
+
+        complaints.push({
+          type: document.getElementById("complaintType").value,
+          details: document.getElementById("complaintDetails").value,
+          date: new Date().toLocaleString("ar"),
+          status: "جديدة"
+        });
+
+        localStorage.setItem(
+          "sahalat-complaints",
+          JSON.stringify(complaints)
+        );
+
+        const language =
+          localStorage.getItem("sahalat-language") || "ar";
+
+        document.getElementById("complaintMessage").textContent =
+          settingsTranslations[language].complaintSaved;
+
+        this.reset();
+      });
+
+    window.addEventListener(
+      "sahalat:languagechange",
+      applySettingsTranslations
+    );
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      applySettingsTranslations
+    );
+
+    applySettingsTranslations();
+  </script>
+
+</body>
+</html>

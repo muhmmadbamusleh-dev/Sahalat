@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#004B5A">
+  <title data-i18n="homeTitle">سَهالات | خدماتك أقرب</title>
+  <link rel="stylesheet" href="../assets/main.css">
+</head>
+
+<body class="sahalat-home">
+
+  <header class="home-header">
+    <a href="account.html" class="account-link" data-i18n="myAccount">حسابي 👤</a>
+    <a href="notifications.html" class="notification-link"
+       aria-label="الإشعارات" data-i18n-aria="notifications">
+      🔔
+    </a>
+  </header>
+
+  <main class="home-main">
+
+    <section class="home-brand">
+      <img src="../assets/logo.png.jpeg" alt="شعار سَهالات"
+           class="home-logo" data-i18n-alt="logoAlt">
+      <h1>سَهالات</h1>
+      <p class="home-slogan" data-i18n="slogan">خدماتك أقرب، ومستقبلك أسهل.</p>
+      <span class="home-description" data-i18n="homeDescription">
+        منصتك الرقمية الموحدة للخدمات
+      </span>
+    </section>
+
+    <section class="home-search-section">
+      <label for="homeSearch" data-i18n="searchLabel">
+        ابحث عن الخدمة التي تحتاجها
+      </label>
+
+      <div class="home-search">
+        <input
+          type="search"
+          id="homeSearch"
+          placeholder="ابحث عن خدمة..."
+          data-i18n-placeholder="searchPlaceholder"
+          autocomplete="off"
+        >
+        <button type="button" onclick="searchServices()"
+                aria-label="بحث" data-i18n-aria="search">
+          ⌕
+        </button>
+      </div>
+    </section>
+
+    <section class="home-sectors">
+      <div class="section-heading">
+        <h2 data-i18n="exploreServices">استكشف خدمات سَهالات</h2>
+        <p data-i18n="everythingInOnePlace">كل ما تحتاجه في مكان واحد</p>
+      </div>
+
+      <div class="sector-grid" id="serviceCards">
+
+        <a href="government.html" class="sector-card government-card"
+           data-search="حكومية معاملات بطاقة شخصية جواز مرور وثائق">
+          <span class="sector-icon">🏛️</span>
+          <strong data-i18n="governmentServices">الخدمات الحكومية</strong>
+          <small data-i18n="governmentDescription">المعاملات والوثائق</small>
+        </a>
+
+        <a href="education.html" class="sector-card education-card"
+           data-search="تعليم مدارس جامعات معاهد رياض أطفال">
+          <span class="sector-icon">🎓</span>
+          <strong data-i18n="educationServices">الخدمات التعليمية</strong>
+          <small data-i18n="educationDescription">التعليم والتسجيل</small>
+        </a>
+
+        <a href="private.html" class="sector-card private-card"
+           data-search="قطاع خاص شركات صيانة توصيل خدمات">
+          <span class="sector-icon">🏢</span>
+          <strong data-i18n="privateServices">خدمات القطاع الخاص</strong>
+          <small data-i18n="privateDescription">الشركات ومقدمو الخدمات</small>
+        </a>
+
+        <a href="bills.html" class="sector-card bills-card"
+           data-search="فواتير كهرباء مياه إنترنت اتصالات اشتراكات">
+          <span class="sector-icon">🧾</span>
+          <strong data-i18n="personalServices">خدماتي الشخصية</strong>
+          <small data-i18n="personalDescription">الفواتير والاشتراكات</small>
+        </a>
+
+      </div>
+    </section>
+
+    <section class="home-quick-links">
+      <a href="documents.html">📁 <span data-i18n="digitalFile">ملفّي الرقمي</span></a>
+      <a href="orders.html">📋 <span data-i18n="myOrders">طلباتي</span></a>
+      <a href="assistant.html">🤖 <span data-i18n="smartAssistant">المساعد الذكي</span></a>
+      <a href="institutions.html">🏫 <span data-i18n="educationalInstitutions">المؤسسات التعليمية</span></a>
+      <a href="settings.html">⚙️ <span data-i18n="settings">الإعدادات</span></a>
+    </section>
+
+    <section class="home-statistics">
+      <h2 data-i18n="sahalatStatistics">سَهالات في أرقام</h2>
+
+      <div class="statistics-grid">
+        <div class="stat-card">
+          <strong>5+</strong>
+          <span data-i18n="demoServices">خدمات تجريبية</span>
+        </div>
+
+        <div class="stat-card">
+          <strong>4</strong>
+          <span data-i18n="mainTracks">مسارات رئيسية</span>
+        </div>
+
+        <div class="stat-card">
+          <strong id="homeOrderCount">0</strong>
+          <span data-i18n="registeredOrders">طلباتك المسجلة</span>
+        </div>
+      </div>
+
+      <p class="demo-note" data-i18n="demoNumbersNote">
+        الأرقام المعروضة تعريفية وتجريبية.
+      </p>
+    </section>
+
+    <section id="serviceResults" class="home-search-results"></section>
+
+  </main>
+
+  <nav class="bottom-navigation" aria-label="التنقل الرئيسي"
+       data-i18n-aria="mainNavigation">
+    <a href="home.html" class="active">🏠 <span data-i18n="home">الرئيسية</span></a>
+    <a href="assistant.html">🤖 <span data-i18n="smartAssistant">المساعد الذكي</span></a>
+    <a href="notifications.html">🔔 <span data-i18n="notifications">الإشعارات</span></a>
+    <a href="account.html">👤 <span data-i18n="myAccount">حسابي</span></a>
+  </nav>
+
+  <script src="../script.js"></script>
+
+  <script>
+    const homeOrderCount = document.getElementById("homeOrderCount");
+
+    if (homeOrderCount) {
+      try {
+        const savedOrders = JSON.parse(
+          localStorage.getItem("sahalat-orders") || "[]"
+        );
+        homeOrderCount.textContent = savedOrders.length;
+      } catch (error) {
+        homeOrderCount.textContent = "0";
+      }
+    }
+  </script>
+
+  <script src="../assets/language.js"></script>
+</body>
+</html>

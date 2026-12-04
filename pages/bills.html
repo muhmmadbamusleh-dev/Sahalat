@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فواتيري | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+  <script src="../assets/language.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>سَهالات</h1>
+    <p id="pageDescription">إدارة فواتيرك واشتراكاتك</p>
+  </header>
+
+  <main>
+    <h2 id="pageTitle">فواتيري</h2>
+
+    <section class="services">
+      <article class="dashboard-card">
+        <h3 id="unpaidTitle">إجمالي الفواتير غير المدفوعة</h3>
+        <strong id="unpaidTotal">0</strong>
+      </article>
+    </section>
+
+    <h3 id="addBillTitle">إضافة فاتورة</h3>
+
+    <form id="billForm">
+      <label for="billName" id="billNameLabel">اسم الفاتورة</label>
+      <input id="billName" type="text" required>
+
+      <label for="billAmount" id="billAmountLabel">المبلغ</label>
+      <input id="billAmount" type="number" min="0" step="0.01" required>
+
+      <label for="billDueDate" id="billDueDateLabel">تاريخ الاستحقاق</label>
+      <input id="billDueDate" type="date" required>
+
+      <button type="submit" id="saveBillButton">حفظ الفاتورة</button>
+    </form>
+
+    <h3 id="billsListTitle">قائمة الفواتير</h3>
+    <section id="billsList" class="services"></section>
+
+    <p><a href="home.html" id="backHome">العودة إلى الرئيسية</a></p>
+  </main>
+
+  <script>
+    const billsKey = "sahalat-bills";
+
+    const billTranslations = {
+      ar: {
+        description: "إدارة فواتيرك واشتراكاتك",
+        title: "فواتيري",
+        unpaidTitle: "إجمالي الفواتير غير المدفوعة",
+        addBill: "إضافة فاتورة",
+        billName: "اسم الفاتورة",
+        amount: "المبلغ",
+        dueDate: "تاريخ الاستحقاق",
+        save: "حفظ الفاتورة",
+        listTitle: "قائمة الفواتير",
+        backHome: "العودة إلى الرئيسية",
+        noBills: "لا توجد فواتير حتى الآن.",
+        currencyNote: "حسب العملة المسجلة",
+        paid: "مدفوعة",
+        unpaid: "غير مدفوعة",
+        status: "الحالة:",
+        amountLabel: "المبلغ:",
+        dueLabel: "تاريخ الاستحقاق:",
+        markPaid: "تسجيل كمدفوعة",
+        markUnpaid: "إعادة إلى غير مدفوعة"
+      },
+      en: {
+        description: "Manage your bills and subscriptions",
+        title: "My Bills",
+        unpaidTitle: "Total Unpaid Bills",
+        addBill: "Add a Bill",
+        billName: "Bill Name",
+        amount: "Amount",
+        dueDate: "Due Date",
+        save: "Save Bill",
+        listTitle: "Bills List",
+        backHome: "Back to Home",
+        noBills: "There are no bills yet.",
+        currencyNote: "Currency as entered",
+        paid: "Paid",
+        unpaid: "Unpaid",
+        status: "Status:",
+        amountLabel: "Amount:",
+        dueLabel: "Due Date:",
+        markPaid: "Mark as Paid",
+        markUnpaid: "Mark as Unpaid"
+      }
+    };
+
+    function getCurrentLanguage() {
+      return typeof window.getSahalatLanguage === "function"
+        ? window.getSahalatLanguage()
+        : (localStorage.getItem("sahalat-language") || "ar");
+    }
+
+    function translatePage() {
+      const lang = getCurrentLanguage();
+      const t = billTranslations[lang] || billTranslations.ar;
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.title = lang === "ar" ? "فواتيري | سَهالات" : "My Bills | Sahalat";
+
+      document.getElementById("pageDescription").textContent = t.description;
+      document.getElementById("pageTitle").textContent = t.title;
+      document.getElementById("unpaidTitle").textContent = t.unpaidTitle;
+      document.getElementById("addBillTitle").textContent = t.addBill;
+      document.getElementById("billNameLabel").textContent = t.billName;
+      document.getElementById("billAmountLabel").textContent = t.amount;
+      document.getElementById("billDueDateLabel").textContent = t.dueDate;
+      document.getElementById("saveBillButton").textContent = t.save;
+      document.getElementById("billsListTitle").textContent = t.listTitle;
+      document.getElementById("backHome").textContent = t.backHome;
+
+      displayBills();
+    }
+
+    function displayBills() {
+      const lang = getCurrentLanguage();
+      const t = billTranslations[lang] || billTranslations.ar;
+
+      const bills = JSON.parse(localStorage.getItem(billsKey) || "[]");
+      const list = document.getElementById("billsList");
+      list.replaceChildren();
+
+      const unpaid = bills
+        .filter(bill => bill.status !== "مدفوعة")
+        .reduce((total, bill) => total + Number(bill.amount || 0), 0);
+
+      document.getElementById("unpaidTotal").textContent =
+        unpaid.toLocaleString(lang === "ar" ? "ar" : "en") +
+        " (" + t.currencyNote + ")";
+
+      if (bills.length === 0) {
+        list.textContent = t.noBills;
+        return;
+      }
+
+      bills.forEach((bill, index) => {
+        const card = document.createElement("article");
+        card.className = "dashboard-card";
+
+        const isPaid = bill.status === "مدفوعة";
+
+        const title = document.createElement("h3");
+        title.textContent = bill.name;
+
+        const amount = document.createElement("p");
+        amount.textContent = t.amountLabel + " " + bill.amount;
+
+        const due = document.createElement("p");
+        due.textContent = t.dueLabel + " " + bill.dueDate;
+
+        const status = document.createElement("p");
+        status.textContent = t.status + " " +
+          (isPaid ? t.paid : t.unpaid);
+
+        const toggle = document.createElement("button");
+        toggle.textContent = isPaid ? t.markUnpaid : t.markPaid;
+
+        toggle.addEventListener("click", () => {
+          bills[index].status = isPaid ? "غير مدفوعة" : "مدفوعة";
+
+          localStorage.setItem(billsKey, JSON.stringify(bills));
+          displayBills();
+        });
+
+        card.append(title, amount, due, status, toggle);
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("billForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const bills = JSON.parse(localStorage.getItem(billsKey) || "[]");
+
+      bills.push({
+        name: document.getElementById("billName").value.trim(),
+        amount: Number(document.getElementById("billAmount").value),
+        dueDate: document.getElementById("billDueDate").value,
+        status: "غير مدفوعة"
+      });
+
+      localStorage.setItem(billsKey, JSON.stringify(bills));
+
+      event.target.reset();
+      displayBills();
+    });
+
+    window.addEventListener("sahalat:languagechange", translatePage);
+
+    document.addEventListener("DOMContentLoaded", translatePage);
+    translatePage();
+  </script>
+
+</body>
+</html>

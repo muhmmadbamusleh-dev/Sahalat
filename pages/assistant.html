@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المساعد الذكي | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+  <script src="../assets/language.js"></script>
+</head>
+
+<body>
+  <header>
+    <h1>سَهالات</h1>
+    <p id="pageDescription">المساعد الذكي</p>
+  </header>
+
+  <main>
+    <h2 id="pageTitle">كيف يمكنني مساعدتك؟</h2>
+    <p id="pageIntro">اسأل عن الخدمات أو طريقة استخدام المنصة.</p>
+
+    <section class="dashboard-card">
+      <h3 id="statusTitle">حالة المساعد</h3>
+      <p id="assistantStatus">غير متصل بنموذج ذكاء اصطناعي حالياً.</p>
+    </section>
+
+    <section id="chatMessages" class="services" aria-live="polite">
+      <article class="dashboard-card">
+        <strong id="assistantName">مساعد سَهالات</strong>
+        <p id="welcomeMessage">
+          مرحباً بك! المساعد الذكي غير متصل حالياً. يمكنك كتابة سؤالك،
+          لكن لن يتم تحليله حتى ربط خدمة الذكاء الاصطناعي.
+        </p>
+      </article>
+    </section>
+
+    <form id="chatForm" class="dashboard-card">
+      <label for="userMessage" id="messageLabel">اكتب سؤالك</label>
+
+      <textarea
+        id="userMessage"
+        rows="3"
+        placeholder="اكتب سؤالك هنا..."
+        required
+      ></textarea>
+
+      <button type="submit" id="sendButton">إرسال</button>
+    </form>
+
+    <p id="chatNotice" role="status" aria-live="polite"></p>
+
+    <p><a href="home.html" id="backHome">العودة إلى الرئيسية</a></p>
+  </main>
+
+  <script>
+    const assistantTranslations = {
+      ar: {
+        description: "المساعد الذكي",
+        title: "كيف يمكنني مساعدتك؟",
+        intro: "اسأل عن الخدمات أو طريقة استخدام المنصة.",
+        statusTitle: "حالة المساعد",
+        status: "غير متصل بنموذج ذكاء اصطناعي حالياً.",
+        assistantName: "مساعد سَهالات",
+        welcome: "مرحباً بك! المساعد الذكي غير متصل حالياً. يمكنك كتابة سؤالك، لكن لن يتم تحليله حتى ربط خدمة الذكاء الاصطناعي.",
+        messageLabel: "اكتب سؤالك",
+        placeholder: "اكتب سؤالك هنا...",
+        send: "إرسال",
+        you: "أنت",
+        notice: "تم عرض رسالتك، لكن المساعد غير متصل حالياً ولم يتم تحليل السؤال.",
+        backHome: "العودة إلى الرئيسية"
+      },
+
+      en: {
+        description: "Smart Assistant",
+        title: "How can I help you?",
+        intro: "Ask about services or how to use the platform.",
+        statusTitle: "Assistant Status",
+        status: "Not currently connected to an AI model.",
+        assistantName: "Sahalat Assistant",
+        welcome: "Welcome! The smart assistant is currently offline. You can type your question, but it will not be analyzed until an AI service is connected.",
+        messageLabel: "Write your question",
+        placeholder: "Type your question here...",
+        send: "Send",
+        you: "You",
+        notice: "Your message was displayed, but the assistant is offline and the question was not analyzed.",
+        backHome: "Back to Home"
+      }
+    };
+
+    function getLanguage() {
+      return typeof window.getSahalatLanguage === "function"
+        ? window.getSahalatLanguage()
+        : (localStorage.getItem("sahalat-language") || "ar");
+    }
+
+    function getTranslations() {
+      return assistantTranslations[getLanguage()] || assistantTranslations.ar;
+    }
+
+    function translatePage() {
+      const lang = getLanguage();
+      const t = getTranslations();
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+      document.title = lang === "ar"
+        ? "المساعد الذكي | سَهالات"
+        : "Smart Assistant | Sahalat";
+
+      document.getElementById("pageDescription").textContent = t.description;
+      document.getElementById("pageTitle").textContent = t.title;
+      document.getElementById("pageIntro").textContent = t.intro;
+      document.getElementById("statusTitle").textContent = t.statusTitle;
+      document.getElementById("assistantStatus").textContent = t.status;
+      document.getElementById("assistantName").textContent = t.assistantName;
+      document.getElementById("welcomeMessage").textContent = t.welcome;
+      document.getElementById("messageLabel").textContent = t.messageLabel;
+      document.getElementById("userMessage").placeholder = t.placeholder;
+      document.getElementById("sendButton").textContent = t.send;
+      document.getElementById("backHome").textContent = t.backHome;
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const input = document.getElementById("userMessage");
+      const message = input.value.trim();
+
+      if (!message) return;
+
+      const t = getTranslations();
+      const chat = document.getElementById("chatMessages");
+
+      const userCard = document.createElement("article");
+      userCard.className = "dashboard-card";
+
+      const userTitle = document.createElement("strong");
+      userTitle.textContent = t.you;
+
+      const userText = document.createElement("p");
+      userText.textContent = message;
+
+      userCard.append(userTitle, userText);
+      chat.appendChild(userCard);
+
+      document.getElementById("chatNotice").textContent = t.notice;
+
+      input.value = "";
+    });
+
+    window.addEventListener("sahalat:languagechange", translatePage);
+    document.addEventListener("DOMContentLoaded", translatePage);
+    translatePage();
+  </script>
+</body>
+</html>

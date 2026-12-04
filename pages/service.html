@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="servicePageTitle">تفاصيل الخدمة | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+</head>
+
+<body>
+
+  <header>
+    <h1>سَهالات</h1>
+    <p data-i18n="serviceDetails">تفاصيل الخدمة</p>
+  </header>
+
+  <main>
+    <h2 id="serviceName" data-i18n="serviceDetails">تفاصيل الخدمة</h2>
+
+    <section class="services">
+      <h3 data-i18n="serviceDescriptionTitle">وصف الخدمة</h3>
+      <p id="serviceDescription"></p>
+
+      <h3 data-i18n="requiredDocuments">المستندات المطلوبة</h3>
+      <ul id="requirementsList"></ul>
+
+      <p style="color:#9A6B13;" data-i18n="demoRequirementsNotice">
+        تنبيه: المتطلبات المعروضة تجريبية وليست متطلبات رسمية معتمدة.
+      </p>
+
+      <h3 data-i18n="applicationSteps">خطوات التقديم</h3>
+      <p data-i18n="applicationStepsDescription">
+        راجع بيانات الخدمة ومتطلباتها، ثم انتقل إلى نموذج تقديم الطلب.
+      </p>
+
+      <a id="applyLink" href="apply.html" data-i18n="applyForService">
+        تقديم طلب الخدمة
+      </a>
+    </section>
+
+    <p>
+      <a href="government.html" data-i18n="backToGovernment">
+        العودة للخدمات الحكومية
+      </a>
+    </p>
+
+    <p>
+      <a href="home.html" data-i18n="home">الرئيسية</a>
+    </p>
+  </main>
+
+  <script src="../assets/services-data.js"></script>
+  <script src="../assets/language.js"></script>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const requestedName = params.get("name") || "";
+    const requestedId = params.get("id") || "";
+
+    const aliases = {
+      "البطاقة الشخصية": "personal-card",
+      "استخراج البطاقة الشخصية": "personal-card",
+      "جواز السفر": "passport",
+      "استخراج جواز السفر": "passport",
+      "شهادة الميلاد": "birth-certificate",
+      "استخراج شهادة الميلاد": "birth-certificate",
+      "رخصة القيادة": "driving-license",
+      "استخراج رخصة القيادة": "driving-license",
+      "الوثائق المدنية": "civil-documents",
+      "استخراج الوثائق المدنية": "civil-documents"
+    };
+
+    const serviceId = requestedId || aliases[requestedName];
+
+    const service = serviceId && window.SAHALAT_SERVICES
+      ? window.SAHALAT_SERVICES[serviceId]
+      : null;
+
+    const nameElement = document.getElementById("serviceName");
+    const descriptionElement = document.getElementById("serviceDescription");
+    const requirementsList = document.getElementById("requirementsList");
+    const applyLink = document.getElementById("applyLink");
+
+    function renderService() {
+      const language = localStorage.getItem("sahalat-language") || "ar";
+      const isEnglish = language === "en";
+
+      requirementsList.innerHTML = "";
+
+      if (service) {
+        nameElement.textContent =
+          isEnglish && service.titleEn
+            ? service.titleEn
+            : service.title;
+
+        descriptionElement.textContent =
+          isEnglish && service.descriptionEn
+            ? service.descriptionEn
+            : service.description;
+
+        service.requirements.forEach(function(item) {
+          const li = document.createElement("li");
+
+          const itemName =
+            isEnglish && item.nameEn ? item.nameEn : item.name;
+
+          const status = item.required
+            ? (isEnglish ? " (Required in demo form)" : " (إلزامي في النموذج التجريبي)")
+            : (isEnglish ? " (Optional)" : " (اختياري)");
+
+          li.textContent = itemName + status;
+          requirementsList.appendChild(li);
+        });
+
+        applyLink.href =
+          "apply.html?id=" + encodeURIComponent(serviceId);
+
+        applyLink.style.display = "inline-block";
+      } else {
+        nameElement.textContent =
+          isEnglish ? "Service not found" : "الخدمة غير موجودة";
+
+        descriptionElement.textContent =
+          isEnglish
+            ? "This service could not be found in the current service list."
+            : "لم نتمكن من العثور على هذه الخدمة في قائمة الخدمات الحالية.";
+
+        applyLink.style.display = "none";
+      }
+    }
+
+    renderService();
+
+    // إعادة عرض تفاصيل الخدمة عند تغيير اللغة
+    const originalApplyLanguage = window.applySahalatLanguage;
+
+    if (typeof originalApplyLanguage === "function") {
+      window.applySahalatLanguage = function() {
+        originalApplyLanguage();
+        renderService();
+      };
+    }
+  </script>
+
+</body>
+</html>

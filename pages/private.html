@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="privatePageTitle">خدمات القطاع الخاص | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+  <script src="../assets/language.js"></script>
+
+  <style>
+    .private-intro {
+      background: linear-gradient(135deg, #004B5A, #087F91);
+      color: white;
+      padding: 25px;
+      border-radius: 18px;
+      margin: 20px 0;
+    }
+
+    .private-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .private-card {
+      display: block;
+      background: #fff;
+      border: 1px solid #E8D5B7;
+      border-radius: 16px;
+      padding: 20px;
+      color: #004B5A;
+      box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    }
+
+    .private-card h3 {
+      margin-top: 0;
+      color: #004B5A;
+    }
+
+    .private-card p {
+      color: #666;
+      line-height: 1.7;
+    }
+
+    .coming-soon {
+      display: inline-block;
+      background: #FFF4DF;
+      color: #8A6415;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin: 20px 0;
+      color: #087F91;
+    }
+
+    .service-list {
+      margin-top: 15px;
+      border-top: 1px solid #E8D5B7;
+      padding-top: 12px;
+    }
+
+    .service-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .service-item h4 {
+      margin: 0 0 6px;
+      color: #004B5A;
+    }
+
+    .service-item p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    .demo-button {
+      background: #004B5A;
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .demo-button:hover {
+      background: #087F91;
+    }
+
+    .demo-notice {
+      background: #FFF4DF;
+      border: 1px solid #E8D5B7;
+      border-radius: 12px;
+      padding: 12px;
+      color: #76571B;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 15px 0;
+    }
+
+    .demo-result {
+      background: #EAF6F2;
+      color: #155B46;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 15px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>سَهالات</h1>
+    <p data-i18n="privateHeader">خدمات القطاع الخاص</p>
+  </header>
+
+  <main>
+    <section class="private-intro">
+      <h2 data-i18n="privateTitle">خدمات القطاع الخاص</h2>
+      <p data-i18n="privateIntro">
+        اكتشف الخدمات التجارية والمهنية وخدمات الشركات ومقدمي الخدمات
+        من خلال منصة سَهالات.
+      </p>
+    </section>
+
+    <div class="demo-notice" id="demoNotice"></div>
+
+    <h2 data-i18n="privateCategories">تصنيفات الخدمات</h2>
+
+    <section class="private-grid" id="privateGrid"></section>
+
+    <div class="demo-result" id="demoResult" role="status"></div>
+
+    <p>
+      <a class="back-link" href="home.html" data-i18n="backHome">
+        ← العودة إلى الرئيسية
+      </a>
+    </p>
+
+    <p style="color:#777;font-size:13px;" id="footerNotice"></p>
+  </main>
+
+  <script>
+    const demoRequestKey = "sahalat-private-requests";
+
+    const privateData = {
+      ar: {
+        notice: "هذه خدمات تجريبية لعرض طريقة عمل المنصة. أسماء الجهات والأسعار والطلبات ليست حقيقية، ولا يتم تنفيذ حجوزات أو عمليات دفع فعلية.",
+        footer: "سَهالات - نموذج تجريبي لخدمات القطاع الخاص.",
+        request: "طلب الخدمة تجريبياً",
+        requested: "تم تسجيل طلبك التجريبي بنجاح.",
+        requestNumber: "رقم الطلب:",
+        provider: "مقدم الخدمة: جهة تجريبية",
+        price: "السعر التجريبي:",
+        free: "يحدد بعد التواصل",
+        categories: [
+          {
+            icon: "⚡",
+            title: "خدمات الكهرباء والمياه",
+            description: "خدمات الفواتير والعدادات والصيانة.",
+            services: [
+              ["الاستعلام عن فاتورة", "عرض بيانات فاتورة الكهرباء أو المياه بشكل تجريبي.", "مجاني"],
+              ["تسجيل قراءة العداد", "إدخال قراءة العداد ومراجعتها ضمن نموذج تجريبي.", "مجاني"],
+              ["طلب صيانة", "تقديم طلب تجريبي لفحص عطل في الكهرباء أو المياه.", "يحدد بعد التواصل"]
+            ]
+          },
+          {
+            icon: "🔧",
+            title: "الصيانة والخدمات المنزلية",
+            description: "خدمات صيانة المنازل والأجهزة والأعمال الفنية.",
+            services: [
+              ["صيانة المكيفات", "طلب فحص أو صيانة مكيف منزلي.", "5,000 ريال تجريبي"],
+              ["الصيانة الكهربائية", "طلب فحص الأعطال الكهربائية المنزلية.", "3,000 ريال تجريبي"],
+              ["خدمات السباكة", "طلب إصلاح تسربات المياه أو أعطال الأنابيب.", "4,000 ريال تجريبي"]
+            ]
+          },
+          {
+            icon: "🚚",
+            title: "خدمات التوصيل",
+            description: "خدمات توصيل الطلبات والمستندات والمستلزمات.",
+            services: [
+              ["توصيل الطلبات", "طلب توصيل مشتريات أو طلبات منزلية.", "1,500 ريال تجريبي"],
+              ["توصيل المستندات", "طلب نقل مستندات بين موقعين.", "2,000 ريال تجريبي"],
+              ["نقل الأغراض", "طلب نقل أغراض خفيفة داخل المدينة.", "يحدد بعد التواصل"]
+            ]
+          },
+          {
+            icon: "💼",
+            title: "الخدمات المهنية",
+            description: "الوصول إلى مقدمي الخدمات المهنية والتخصصية.",
+            services: [
+              ["التصميم الجرافيكي", "طلب تصميم شعار أو منشور إعلاني.", "10,000 ريال تجريبي"],
+              ["برمجة المواقع", "طلب تصميم أو تطوير موقع إلكتروني.", "يحدد بعد التواصل"],
+              ["الخدمات المحاسبية", "طلب مساعدة في تنظيم الحسابات والتقارير.", "8,000 ريال تجريبي"]
+            ]
+          },
+          {
+            icon: "🏢",
+            title: "خدمات الشركات",
+            description: "خدمات المؤسسات والأعمال التجارية.",
+            services: [
+              ["طلب عرض سعر", "إرسال طلب تجريبي للحصول على عرض سعر من شركة.", "مجاني"],
+              ["توريد المنتجات", "طلب توريد مستلزمات أو منتجات تجارية.", "يحدد بعد التواصل"],
+              ["استشارات تجارية", "طلب استشارة تجارية أو إدارية.", "7,000 ريال تجريبي"]
+            ]
+          },
+          {
+            icon: "✈️",
+            title: "حجز الرحلات",
+            description: "خدمات حجز الرحلات الجوية والبرية.",
+            services: [
+              ["رحلة جوية تجريبية", "استعراض طلب حجز رحلة جوية دون إصدار تذكرة.", "سعر غير فعلي"],
+              ["رحلة برية تجريبية", "تقديم طلب حجز رحلة برية بين المدن.", "سعر غير فعلي"],
+              ["الاستعلام عن الرحلات", "طلب معلومات تجريبية عن مواعيد الرحلات.", "مجاني"]
+            ]
+          }
+        ]
+      },
+
+      en: {
+        notice: "These are demo services to demonstrate the platform. Providers, prices, and requests are fictional. No real bookings or payments are processed.",
+        footer: "Sahalat - Private sector services demo.",
+        request: "Submit Demo Request",
+        requested: "Your demo request has been registered successfully.",
+        requestNumber: "Request number:",
+        provider: "Provider: Demo Provider",
+        price: "Demo price:",
+        free: "To be determined",
+        categories: [
+          {
+            icon: "⚡",
+            title: "Electricity and Water",
+            description: "Bill, meter, and maintenance services.",
+            services: [
+              ["Check a Bill", "View demo electricity or water bill information.", "Free"],
+              ["Submit Meter Reading", "Enter and review a demo meter reading.", "Free"],
+              ["Maintenance Request", "Submit a demo request for an electricity or water issue.", "To be determined"]
+            ]
+          },
+          {
+            icon: "🔧",
+            title: "Home Maintenance",
+            description: "Home, appliance, and technical maintenance.",
+            services: [
+              ["Air Conditioner Repair", "Request inspection or maintenance for a home AC.", "Demo: YER 5,000"],
+              ["Electrical Maintenance", "Request inspection of home electrical issues.", "Demo: YER 3,000"],
+              ["Plumbing Services", "Request repair of water leaks or pipe problems.", "Demo: YER 4,000"]
+            ]
+          },
+          {
+            icon: "🚚",
+            title: "Delivery Services",
+            description: "Delivery of orders, documents, and supplies.",
+            services: [
+              ["Order Delivery", "Request delivery of shopping or home orders.", "Demo: YER 1,500"],
+              ["Document Delivery", "Request document delivery between two locations.", "Demo: YER 2,000"],
+              ["Item Transport", "Request transport of small items within the city.", "To be determined"]
+            ]
+          },
+          {
+            icon: "💼",
+            title: "Professional Services",
+            description: "Find professional and specialist service providers.",
+            services: [
+              ["Graphic Design", "Request a logo or advertising design.", "Demo: YER 10,000"],
+              ["Website Development", "Request website design or development.", "To be determined"],
+              ["Accounting Services", "Request help with accounts and reports.", "Demo: YER 8,000"]
+            ]
+          },
+          {
+            icon: "🏢",
+            title: "Business Services",
+            description: "Services for companies and commercial businesses.",
+            services: [
+              ["Request a Quotation", "Submit a demo request for a company quotation.", "Free"],
+              ["Product Supply", "Request commercial products or supplies.", "To be determined"],
+              ["Business Consultation", "Request a business or management consultation.", "Demo: YER 7,000"]
+            ]
+          },
+          {
+            icon: "✈️",
+            title: "Travel Booking",
+            description: "Air and land travel booking services.",
+            services: [
+              ["Demo Flight", "Explore a flight booking request without issuing a ticket.", "Not a real price"],
+              ["Demo Bus Trip", "Submit a demo booking request for an intercity trip.", "Not a real price"],
+              ["Travel Information", "Request demo information about trip schedules.", "Free"]
+            ]
+          }
+        ]
+      }
+    };
+
+    function currentLanguage() {
+      return typeof window.getSahalatLanguage === "function"
+        ? window.getSahalatLanguage()
+        : (localStorage.getItem("sahalat-language") || "ar");
+    }
+
+    function showRequestResult(message) {
+      const result = document.getElementById("demoResult");
+      result.textContent = message;
+      result.style.display = "block";
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function submitDemoRequest(category, service) {
+      const lang = currentLanguage();
+      const data = privateData[lang] || privateData.ar;
+
+      const requests = JSON.parse(
+        localStorage.getItem(demoRequestKey) || "[]"
+      );
+
+      const request = {
+        id: "PR-" + Date.now(),
+        category: category,
+        service: service,
+        provider: "Demo Provider",
+        status: "تجريبي",
+        createdAt: new Date().toISOString()
+      };
+
+      requests.push(request);
+      localStorage.setItem(demoRequestKey, JSON.stringify(requests));
+
+      showRequestResult(
+        data.requested + " " +
+        data.requestNumber + " " + request.id
+      );
+    }
+
+    function renderPrivateServices() {
+      const lang = currentLanguage();
+      const data = privateData[lang] || privateData.ar;
+      const grid = document.getElementById("privateGrid");
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+      document.getElementById("demoNotice").textContent = data.notice;
+      document.getElementById("footerNotice").textContent = data.footer;
+
+      grid.replaceChildren();
+
+      data.categories.forEach(category => {
+        const card = document.createElement("article");
+        card.className = "private-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = category.icon + " " + category.title;
+
+        const description = document.createElement("p");
+        description.textContent = category.description;
+
+        const badge = document.createElement("span");
+        badge.className = "coming-soon";
+        badge.textContent = lang === "ar"
+          ? "خدمات تجريبية"
+          : "Demo Services";
+
+        const serviceList = document.createElement("div");
+        serviceList.className = "service-list";
+
+        category.services.forEach(service => {
+          const item = document.createElement("div");
+          item.className = "service-item";
+
+          const title = document.createElement("h4");
+          title.textContent = service[0];
+
+          const details = document.createElement("p");
+          details.textContent = service[1];
+
+          const price = document.createElement("p");
+          price.textContent = data.price + " " + service[2];
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "demo-button";
+          button.textContent = data.request;
+
+          button.addEventListener("click", () => {
+            submitDemoRequest(category.title, service[0]);
+          });
+
+          item.append(title, details, price, button);
+          serviceList.appendChild(item);
+        });
+
+        card.append(heading, description, badge, serviceList);
+        grid.appendChild(card);
+      });
+    }
+
+    window.addEventListener("sahalat:languagechange", renderPrivateServices);
+
+    document.addEventListener("DOMContentLoaded", renderPrivateServices);
+    renderPrivateServices();
+  </script>
+</body>
+</html>

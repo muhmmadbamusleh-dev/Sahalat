@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="institutionsPageTitle">المؤسسات التعليمية | سَهالات</title>
+  <link rel="stylesheet" href="../assets/main.css">
+
+  <style>
+    .institution-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .institution-tools input,
+    .institution-tools select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #E8D5B7;
+      border-radius: 10px;
+      font: inherit;
+      background: white;
+      box-sizing: border-box;
+    }
+
+    .institution-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .institution-card {
+      background: white;
+      border: 1px solid #E8D5B7;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    }
+
+    .institution-icon {
+      width: 55px;
+      height: 55px;
+      display: grid;
+      place-items: center;
+      background: #FFF4DF;
+      border-radius: 14px;
+      font-size: 28px;
+    }
+
+    .institution-card h3 {
+      color: #004B5A;
+      margin: 12px 0 8px;
+    }
+
+    .institution-card p {
+      color: #666;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .institution-type {
+      display: inline-block;
+      background: #E8F4F4;
+      color: #004B5A;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .institution-card button {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px;
+      background: #087F91;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .institution-note {
+      background: #FFF4DF;
+      padding: 12px;
+      border-radius: 10px;
+      color: #795B20;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 25px;
+      color: #777;
+    }
+
+    @media (max-width: 520px) {
+      .institution-tools {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>سَهالات</h1>
+    <p data-i18n="institutionDirectory">دليل المؤسسات التعليمية</p>
+  </header>
+
+  <main>
+    <h2 id="pageTitle" data-i18n="allInstitutions">المؤسسات التعليمية</h2>
+
+    <p data-i18n="institutionIntro">
+      ابحث عن المؤسسة التعليمية المناسبة لك.
+    </p>
+
+    <p class="institution-note" data-i18n="institutionDemoNotice">
+      تنبيه: المؤسسات المعروضة افتراضية لأغراض تجربة المنصة، وليست مؤسسات حقيقية أو معتمدة.
+    </p>
+
+    <div class="institution-tools">
+      <input
+        type="search"
+        id="searchInstitution"
+        placeholder="ابحث عن مؤسسة أو منطقة..."
+        data-i18n-placeholder="institutionSearchPlaceholder"
+      >
+<select id="cityFilter" aria-label="تصفية حسب المحافظة">
+  <option value="all" data-i18n="allCities">كل المحافظات</option>
+  <option value="حضرموت" data-i18n="hadramout">حضرموت</option>
+  <option value="عدن" data-i18n="aden">عدن</option>
+  <option value="صنعاء" data-i18n="sanaa">صنعاء</option>
+</select>
+      
+    </div>
+
+    <p id="resultsCount"></p>
+
+    <section id="institutionsList" class="institution-grid"></section>
+
+    <p>
+      <a href="education.html" data-i18n="backEducation">
+        العودة إلى الخدمات التعليمية
+      </a>
+    </p>
+
+    <p>
+      <a href="home.html" data-i18n="backHome">الرئيسية</a>
+    </p>
+  </main>
+
+  <script src="../assets/language.js"></script>
+
+  <script>
+    const institutions = [
+      {
+        name: "روضة براعم المستقبل",
+        en: "Future Buds Kindergarten",
+        type: "رياض الأطفال",
+        enType: "Kindergarten",
+        city: "حضرموت",
+        enCity: "Hadramout",
+        area: "المكلا",
+        enArea: "Mukalla",
+        icon: "🧸",
+        description: "مؤسسة تعليمية افتراضية لمرحلة الطفولة المبكرة.",
+        enDescription: "A fictional educational institution for early childhood."
+      },
+      {
+        name: "روضة الأجيال",
+        en: "Generations Kindergarten",
+        type: "رياض الأطفال",
+        enType: "Kindergarten",
+        city: "عدن",
+        enCity: "Aden",
+        area: "المنصورة",
+        enArea: "Al-Mansoura",
+        icon: "🎨",
+        description: "نموذج تجريبي لروضة تهتم بالتعلم والأنشطة.",
+        enDescription: "A demo kindergarten focused on learning and activities."
+      },
+      {
+        name: "مدرسة الريادة النموذجية",
+        en: "Pioneers Model School",
+        type: "المدارس",
+        enType: "School",
+        city: "حضرموت",
+        enCity: "Hadramout",
+        area: "سيئون",
+        enArea: "Seiyun",
+        icon: "🏫",
+        description: "نموذج افتراضي لمدرسة تقدم التعليم الأساسي.",
+        enDescription: "A fictional school offering basic education."
+      },
+      {
+        name: "مدرسة المستقبل",
+        en: "Future School",
+        type: "المدارس",
+        enType: "School",
+        city: "صنعاء",
+        enCity: "Sanaa",
+        area: "حدة",
+        enArea: "Hadda",
+        icon: "📚",
+        description: "مؤسسة افتراضية للتعليم الأساسي.",
+        enDescription: "A fictional basic education institution."
+      },
+      {
+        name: "ثانوية التميز",
+        en: "Excellence High School",
+        type: "الثانويات",
+        enType: "High School",
+        city: "حضرموت",
+        enCity: "Hadramout",
+        area: "تريم",
+        enArea: "Tarim",
+        icon: "🎓",
+        description: "نموذج تجريبي لمرحلة التعليم الثانوي.",
+        enDescription: "A demo institution for secondary education."
+      },
+      {
+        name: "ثانوية الإبداع",
+        en: "Creativity High School",
+        type: "الثانويات",
+        enType: "High School",
+        city: "عدن",
+        enCity: "Aden",
+        area: "خور مكسر",
+        enArea: "Khormaksar",
+        icon: "📖",
+        description: "مؤسسة تعليمية افتراضية للمرحلة الثانوية.",
+        enDescription: "A fictional secondary education institution."
+      },
+      {
+        name: "جامعة الوادي الافتراضية",
+        en: "Virtual Valley University",
+        type: "الجامعات",
+        enType: "University",
+        city: "حضرموت",
+        enCity: "Hadramout",
+        area: "سيئون",
+        enArea: "Seiyun",
+        icon: "🏛️",
+        description: "نموذج تجريبي لجامعة وتخصصات أكاديمية افتراضية.",
+        enDescription: "A demo university with fictional academic programs."
+      },
+      {
+        name: "جامعة آفاق الافتراضية",
+        en: "Horizons Virtual University",
+        type: "الجامعات",
+        enType: "University",
+        city: "صنعاء",
+        enCity: "Sanaa",
+        area: "الجامعة",
+        enArea: "Al-Jamia",
+        icon: "🎓",
+        description: "نموذج افتراضي لعرض خدمات التسجيل الجامعي.",
+        enDescription: "A fictional university for demonstrating enrollment services."
+      },
+      {
+        name: "معهد المهارات التقنية",
+        en: "Technical Skills Institute",
+        type: "المعاهد",
+        enType: "Institute",
+        city: "عدن",
+        enCity: "Aden",
+        area: "المعلا",
+        enArea: "Al-Mualla",
+        icon: "💻",
+        description: "نموذج افتراضي لمعهد يقدم دورات تقنية.",
+        enDescription: "A fictional institute offering technical courses."
+      },
+      {
+        name: "مركز آفاق للتدريب",
+        en: "Horizons Training Center",
+        type: "المعاهد",
+        enType: "Institute",
+        city: "حضرموت",
+        enCity: "Hadramout",
+        area: "المكلا",
+        enArea: "Mukalla",
+        icon: "🧑‍💻",
+        description: "نموذج تجريبي لمركز تدريب وتطوير مهارات.",
+        enDescription: "A demo center for training and skill development."
+      }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const selectedType = params.get("type") || "all";
+
+    const typeNames = {
+      "رياض الأطفال": "kindergartens",
+      "المدارس": "schools",
+      "الثانويات": "highSchools",
+      "الجامعات": "universities",
+      "المعاهد": "institutes"
+    };
+
+    const searchInput = document.getElementById("searchInstitution");
+    const cityFilter = document.getElementById("cityFilter");
+    const list = document.getElementById("institutionsList");
+    const resultsCount = document.getElementById("resultsCount");
+    const pageTitle = document.getElementById("pageTitle");
+
+    function currentLanguage() {
+      return document.documentElement.lang === "en" ? "en" : "ar";
+    }
+
+    function renderInstitutions() {
+      const language = currentLanguage();
+      const query = searchInput.value.trim().toLowerCase();
+      const city = cityFilter.value;
+
+      let filtered = institutions.filter(item => {
+        const typeMatch = selectedType === "all" || item.type === selectedType;
+        const cityMatch = city === "all" || item.city === city;
+
+        const searchable = language === "en"
+          ? `${item.en} ${item.enType} ${item.enCity} ${item.enArea} ${item.enDescription}`
+          : `${item.name} ${item.type} ${item.city} ${item.area} ${item.description}`;
+
+        return typeMatch && cityMatch &&
+          searchable.toLowerCase().includes(query);
+      });
+
+      list.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const message = document.createElement("p");
+        message.className = "no-results";
+        message.textContent = language === "en"
+          ? "No matching institutions were found."
+          : "لم يتم العثور على مؤسسات مطابقة لبحثك.";
+        list.appendChild(message);
+      }
+
+      filtered.forEach(item => {
+        const name = language === "en" ? item.en : item.name;
+        const type = language === "en" ? item.enType : item.type;
+        const cityName = language === "en" ? item.enCity : item.city;
+        const area = language === "en" ? item.enArea : item.area;
+        const description = language === "en"
+          ? item.enDescription
+          : item.description;
+
+        const card = document.createElement("article");
+        card.className = "institution-card";
+
+        const icon = document.createElement("div");
+        icon.className = "institution-icon";
+        icon.textContent = item.icon;
+
+        const badge = document.createElement("span");
+        badge.className = "institution-type";
+        badge.textContent = type;
+
+        const heading = document.createElement("h3");
+        heading.textContent = name;
+
+        const details = document.createElement("p");
+        details.textContent = `${cityName} - ${area}`;
+
+        const summary = document.createElement("p");
+        summary.textContent = description;
+
+        const demoLabel = document.createElement("p");
+        demoLabel.textContent = language === "en"
+          ? "Demo institution — not a real registered entity."
+          : "مؤسسة تجريبية — ليست جهة مسجلة حقيقية.";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = language === "en"
+          ? "Demo details"
+          : "عرض تجريبي";
+
+        button.addEventListener("click", () => {
+          alert(language === "en"
+            ? "This is sample institution data. Registration is not available yet."
+            : "هذه بيانات مؤسسة افتراضية. التقديم غير متاح لهذه المؤسسة حالياً.");
+        });
+
+        card.append(icon, badge, heading, details, summary, demoLabel, button);
+        list.appendChild(card);
+      });
+
+      resultsCount.textContent = language === "en"
+        ? `${filtered.length} institutions found`
+        : `عدد المؤسسات: ${filtered.length}`;
+    }
+
+    function updatePageTitle() {
+      const language = currentLanguage();
+      const translatedType = typeNames[selectedType];
+
+      if (selectedType === "all" || !translatedType) {
+        pageTitle.textContent = language === "en"
+          ? "Educational Institutions"
+          : "المؤسسات التعليمية";
+      } else if (language === "en") {
+        const labels = {
+          kindergartens: "Kindergartens",
+          schools: "Schools",
+          highSchools: "High Schools",
+          universities: "Universities",
+          institutes: "Institutes and Training Centers"
+        };
+        pageTitle.textContent = labels[translatedType];
+      } else {
+        pageTitle.textContent = selectedType;
+      }
+    }
+
+    searchInput.addEventListener("input", renderInstitutions);
+    cityFilter.addEventListener("change", renderInstitutions);
+    
+    // إعادة عرض المؤسسات عند تغيير اللغة
+window.addEventListener("sahalat:languagechange", function () {
+  updatePageTitle();
+  renderInstitutions();
+});
+    
+
+    updatePageTitle();
+    renderInstitutions();
+  </script>
+</body>
+</html>
